@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Регистрация – ИСОС-ИИ{% endblock %}
+{% block content %}
+<div class="auth">
+  <div>
+    <h1>Новая учетная запись</h1>
+    <p class="about">Первый зарегистрированный пользователь получает права администратора: он загружает
+      эталонные модели, ведет словарь терминов и настраивает параметры анализа.</p>
+  </div>
+  <form method="post" class="sheet">
+    <label for="login">Логин</label>
+    <input type="text" id="login" name="login" required minlength="3" maxlength="30" autofocus autocomplete="username">
+    <label for="password">Пароль</label>
+    <input type="password" id="password" name="password" required minlength="6" autocomplete="new-password">
+    <div class="hint">Не менее 6 символов.</div>
+    <div class="actions"><button class="btn">Зарегистрироваться</button>
+      <a href="{{ url_for('login') }}">У меня есть учетная запись</a></div>
+  </form>
+</div>
+{% endblock %}

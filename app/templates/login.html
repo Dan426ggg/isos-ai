@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Вход – ИСОС-ИИ{% endblock %}
+{% block content %}
+<div class="auth">
+  <div>
+    <h1>Соответствует ли программа профилю ИИ</h1>
+    <p class="about">Загрузите ОПОП – система найдет в ней компетенции, сопоставит их с моделью компетенций
+      Альянса в сфере искусственного интеллекта и рассчитает долю компетенций ИИ, покрытие профильных
+      дисциплин и покрытие эталона.</p>
+  </div>
+  <form method="post" class="sheet">
+    <label for="login">Логин</label>
+    <input type="text" id="login" name="login" required autofocus autocomplete="username">
+    <label for="password">Пароль</label>
+    <input type="password" id="password" name="password" required autocomplete="current-password">
+    <div class="actions"><button class="btn">Войти</button>
+      <a href="{{ url_for('register') }}">Создать учетную запись</a></div>
+  </form>
+</div>
+{% endblock %}

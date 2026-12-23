@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Проверка извлечения – ИСОС-ИИ{% endblock %}
+{% block hero %}
+<h1>{{ a['title'] }}</h1>
+<p class="lead">Проверьте, что система правильно нашла компетенции и дисциплины. Исправьте ошибки, выберите
+  эталон и запустите анализ. При сохранении изменённых данных без запуска прежняя оценка и ручные отметки сбрасываются.</p>
+{% endblock %}
+{% block content %}
+<form method="post">
+  <input type="hidden" name="disc_form" value="1">
+  <div class="sheet">
+    <label for="reference_id">С чем сравнивать</label>
+    <select id="reference_id" name="reference_id">
+      {% for r in refs %}<option value="{{ r['id'] }}" {% if r["path"] == a["ref_path"] %}selected{% endif %}>{{ r['title'] }} — {{ r['n_comp'] }} компетенций</option>{% endfor %}
+    </select>
+    <div class="actions">
+      <button class="btn" name="action" value="run">Запустить анализ</button>
+      <button class="btn plain" name="action" value="save">Сохранить правки</button>
+      {% if a['result_json'] %}<a href="{{ url_for('result', analysis_id=a['id']) }}">Вернуться к результатам</a>{% endif %}
+    </div>
+  </div>
+
+  <h2>Компетенции, {{ data['competencies']|length }}</h2>
+  <table class="fixed">
+    <colgroup><col style="width: 92px"><col><col style="width: 110px"><col style="width: 90px"></colgroup>
+    <tr><th>Код</th><th>Формулировка</th><th class="num">Дисциплин</th><th class="c">Удалить</th></tr>
+    {% for c in data['competencies'] %}
+    <tr>
+      <td class="code">{{ c['code'] }}</td>
+      <td><textarea name="text_{{ loop.index0 }}" rows="2" aria-label="Формулировка {{ c['code'] }}">{{ c['text'] }}</textarea>
+        <details class="links"><summary>Формирующие дисциплины</summary>
+          <textarea name="disc_{{ loop.index0 }}" rows="{{ [c['disciplines']|length + 1, 3]|max }}"
+                    aria-label="Дисциплины {{ c['code'] }}">{{ c['disciplines']|join('\n') }}</textarea>
+          <div class="hint">По одной дисциплине в строке. Новая дисциплина добавится в перечень, удаленная строка уберет связь.</div>
+        </details></td>
+      <td class="num">{{ c['disciplines']|length }}</td>
+      <td class="c"><input type="checkbox" name="del_{{ loop.index0 }}" value="1" aria-label="Удалить {{ c['code'] }}"></td>
+    </tr>
+    {% endfor %}
+    <tr>
+      <td><input type="text" name="new_code" placeholder="ПК-12" aria-label="Код новой компетенции"></td>
+      <td><input type="text" name="new_text" placeholder="Формулировка, если система пропустила компетенцию" aria-label="Формулировка новой компетенции"></td>
+      <td colspan="2" class="note">новая</td>
+    </tr>
+  </table>
+
+  <h2>Дисциплины, {{ data['disciplines']|length }}</h2>
+  <p class="note">Профильные дисциплины и их объем выводятся в результате справочно. Если в документах нет объема, оставьте 1 з.е. Удаленная дисциплина убирается из всех компетенций.</p>
+  <table class="fixed">
+    <colgroup><col><col style="width: 120px"><col style="width: 130px"><col style="width: 90px"></colgroup>
+    <tr><th>Дисциплина</th><th class="c">Профильная</th><th class="num">Объем, з.е.</th><th class="c">Удалить</th></tr>
+    {% for d in data['disciplines'] %}
+    <tr>
+      <td>{{ d['name'] }}</td>
+      <td class="c"><input type="checkbox" name="prof_{{ loop.index0 }}" value="1" {% if d['is_profile'] %}checked{% endif %} aria-label="Профильная: {{ d['name'] }}"></td>
+      <td class="num"><input type="number" name="cr_{{ loop.index0 }}" value="{{ d['credits']|round(1) }}" min="0.5" max="60" step="0.5" style="width: 90px" aria-label="Объем: {{ d['name'] }}"></td>
+      <td class="c"><input type="checkbox" name="ddel_{{ loop.index0 }}" value="1" aria-label="Удалить дисциплину {{ d['name'] }}"></td>
+    </tr>
+    {% endfor %}
+  </table>
+  <div class="actions">
+    <button class="btn" name="action" value="run">Запустить анализ</button>
+    <button class="btn plain" name="action" value="save">Сохранить правки</button>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ИСОС-ИИ{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% set ep = request.endpoint or '' %}
+{% set hero = self.hero() %}
+<div class="band {{ 'with-hero' if hero|trim }}">
+  <header class="bar wrap">
+    <a class="logo" href="{{ url_for('index') }}"><span class="dot"></span>ИСОС-ИИ</a>
+    <nav class="pills">
+      {% if g.user %}
+        <a href="{{ url_for('index') }}" class="{{ 'on' if ep in ('index', 'result', 'review') }}">Мои анализы</a>
+        <a href="{{ url_for('upload') }}" class="{{ 'on' if ep == 'upload' }}">Проверить ОПОП</a>
+        {% if g.user['role'] == 'admin' %}
+          <a href="{{ url_for('admin_references') }}" class="{{ 'on' if ep.startswith('admin_reference') }}">Эталоны</a>
+          <a href="{{ url_for('admin_terms') }}" class="{{ 'on' if ep.startswith('admin_term') }}">Словарь</a>
+          <a href="{{ url_for('admin_settings') }}" class="{{ 'on' if ep == 'admin_settings' }}">Параметры</a>
+        {% endif %}
+      {% endif %}
+      <a href="{{ url_for('help_page') }}" class="{{ 'on' if ep == 'help_page' }}">Справка</a>
+    </nav>
+    <div class="who">
+      {% if g.user %}
+        <span class="avatar" title="{{ 'администратор' if g.user['role'] == 'admin' else 'пользователь' }}">{{ g.user['login'][:1]|upper }}</span>
+        <span>{{ g.user['login'] }}</span>
+        <a href="{{ url_for('logout') }}">Выйти</a>
+      {% else %}
+        <a href="{{ url_for('login') }}">Вход</a><a href="{{ url_for('register') }}">Регистрация</a>
+      {% endif %}
+    </div>
+  </header>
+  {% if hero|trim %}<div class="hero wrap">{% block hero %}{% endblock %}</div>{% endif %}
+</div>
+<main class="wrap page {{ 'lifted' if hero|trim }}">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ category }}">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ row['title'] }} – ИСОС-ИИ{% endblock %}
+{% block hero %}
+<p class="crumb"><a href="{{ url_for('admin_references') }}">Эталонные модели</a></p>
+<h1>{{ row['title'] }}</h1>
+<p class="lead">{{ row['source'] }}, компетенций: {{ ref.competencies|length }}.
+  «Ядро ИИ» – совпадение с такой компетенцией относит компетенцию программы к ИИ;
+  «обязательна» – учитывается в показателе K2.</p>
+{% endblock %}
+{% block content %}
+<table class="fixed">
+  <colgroup><col style="width: 70px"><col style="width: 34%"><col style="width: 18%"><col><col style="width: 84px"><col style="width: 112px"></colgroup>
+  <tr><th>Код</th><th>Наименование</th><th>Блок</th><th>Ключевые слова</th><th class="c">Ядро ИИ</th><th class="c">Обязательна</th></tr>
+  {% for c in ref.competencies %}
+  <tr>
+    <td class="code">{{ c.code }}</td><td>{{ c.name }}</td><td class="note">{{ c.block }}</td>
+    <td class="note">{{ c.keywords|join('; ') }}{% if c.auto_keywords %}<div>(сформированы из формулировки)</div>{% endif %}</td>
+    <td class="c">{{ 'да' if c.ai_core else '—' }}</td><td class="c">{{ 'да' if c.required else '—' }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

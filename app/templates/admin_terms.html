@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Словарь терминов – ИСОС-ИИ{% endblock %}
+{% block hero %}
+<h1>Словарь терминов ИИ</h1>
+<p class="lead">Если в формулировке компетенции встречается термин из словаря, она относится к ИИ, даже когда
+  эталон этого не показал. Пишите основы слов: «машинн обучен» найдет и «машинного обучения», и «машинное обучение».</p>
+{% endblock %}
+{% block content %}
+<form method="post" class="sheet narrow row" style="margin-bottom: 24px">
+  <input type="text" name="term" placeholder="компьютерн зрен" required style="flex: 1; width: auto" aria-label="Новый термин">
+  <button class="btn">Добавить термин</button>
+</form>
+<table style="max-width: 620px">
+  <tr><th>Термин</th><th></th></tr>
+  {% for t in terms %}
+  <tr>
+    <td><form class="row" method="post" action="{{ url_for('admin_term_edit', term_id=t['id']) }}">
+      <input type="text" name="term" value="{{ t['term'] }}" style="flex: 1; width: auto" aria-label="Термин">
+      <button class="btn plain">Сохранить</button></form></td>
+    <td class="num"><form class="inline" method="post" action="{{ url_for('admin_term_delete', term_id=t['id']) }}">
+      <button class="btn quiet">Удалить</button></form></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="2" class="empty">Словарь пуст. Добавьте первый термин выше.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

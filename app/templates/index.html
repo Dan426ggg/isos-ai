@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_verdict.html" import verdict %}
+{% block title %}Мои анализы – ИСОС-ИИ{% endblock %}
+{% block hero %}
+<div class="hero-row">
+  <div><h1>Мои анализы</h1><p class="lead">Образовательные программы, которые вы проверяли.</p></div>
+  <a class="btn" href="{{ url_for('upload') }}">Проверить ОПОП</a>
+</div>
+{% endblock %}
+{% block content %}
+<table>
+  <tr><th>Программа</th><th>Эталон</th><th class="num">K, %</th><th>Заключение</th><th>Дата</th><th></th></tr>
+  {% for a in analyses %}
+  <tr>
+    <td><a href="{{ url_for('result', analysis_id=a['id']) }}">{{ a['title'] }}</a></td>
+    <td class="note">{{ a['ref_title'] or '—' }}</td>
+    <td class="num">{{ '%.1f'|format(a['k']) if a['k'] is not none else '—' }}</td>
+    <td>{{ verdict(a['conclusion']) }}</td>
+    <td class="note" style="white-space: nowrap">{{ a['created_at'] }}</td>
+    <td class="num">
+      <form class="inline" method="post" action="{{ url_for('delete_analysis', analysis_id=a['id']) }}"
+            onsubmit="return confirm('Удалить анализ «{{ a['title'] }}»?')">
+        <button class="btn quiet">Удалить</button></form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" class="empty">Здесь появятся проверенные программы.<br>
+    <a href="{{ url_for('upload') }}">Загрузите первую ОПОП</a></td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

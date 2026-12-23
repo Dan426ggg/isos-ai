@@ -1,0 +1,6 @@
+{% macro verdict(c) -%}
+{%- if c == 'соответствует' -%}<span class="yes">соответствует</span>
+{%- elif c == 'частично соответствует' -%}<span class="part">частично соответствует</span>
+{%- elif c -%}<span class="no">не соответствует</span>
+{%- else -%}<span class="note">анализ не запущен</span>{%- endif -%}
+{%- endmacro %}

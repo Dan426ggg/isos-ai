@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Проверить ОПОП – ИСОС-ИИ{% endblock %}
+{% block hero %}
+<h1>Проверить ОПОП</h1>
+<p class="lead">Загрузите документы программы: общую характеристику, учебный план, матрицу компетенций.
+  Система найдет компетенции и сразу покажет оценку.</p>
+{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="sheet narrow">
+  <label for="title">Название программы</label>
+  <input type="text" id="title" name="title" placeholder="09.03.01 Системы искусственного интеллекта">
+  <div class="hint">Можно не заполнять – тогда возьмется имя первого файла.</div>
+  <label for="files">Документы</label>
+  <input type="file" id="files" name="files" accept=".docx,.pdf" multiple required>
+  <div class="hint">DOCX или PDF с текстовым слоем, до 10 файлов по 20 МБ.</div>
+  {% if refs|length > 1 %}
+  <label for="reference_id">С чем сравнивать</label>
+  <select id="reference_id" name="reference_id">
+    {% for ref in refs %}<option value="{{ ref['id'] }}">{{ ref['title'] }}</option>{% endfor %}
+  </select>
+  {% elif refs %}<input type="hidden" name="reference_id" value="{{ refs[0]['id'] }}">{% endif %}
+  <div class="actions"><button class="btn">Проверить программу</button></div>
+</form>
+{% endblock %}

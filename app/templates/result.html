@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}{{ a['title'] }} – ИСОС-ИИ{% endblock %}
+{% block hero %}
+<h1>{{ a['title'] }}</h1>
+<dl class="facts">
+  <dt>Эталон</dt><dd>{{ r['reference_title'] }}</dd>
+  <dt>Метод</dt><dd>{{ methods.get(r['method'], r['method']) }}</dd>
+  <dt>Загружено</dt><dd>{{ a['created_at'] }}</dd>
+</dl>
+{% endblock %}
+{% block content %}
+{% set cls = 'yes' if r['conclusion'] == 'соответствует' else ('part' if r['conclusion'] == 'частично соответствует' else 'no') %}
+{% set n_ai = r['competencies']|selectattr('is_ai')|list|length %}
+<div class="result">
+  <section class="summary">
+    <div class="gauge" role="img" aria-label="Интегральный показатель {{ r['k'] }} % из 100">
+      <svg viewBox="-16 -6 252 158">
+        <path d="{{ gauge.no }}" stroke="#f1c9c3" stroke-width="16" fill="none"/>
+        <path d="{{ gauge.part }}" stroke="#f1dcae" stroke-width="16" fill="none"/>
+        <path d="{{ gauge.yes }}" stroke="#bfe0cf" stroke-width="16" fill="none"/>
+        {% for t in gauge.ticks %}<text class="tick" x="{{ t.x }}" y="{{ t.y }}" text-anchor="middle">{{ t.label }}</text>{% endfor %}
+        <line x1="{{ gauge.cx }}" y1="{{ gauge.cy }}" x2="{{ gauge.nx }}" y2="{{ gauge.ny }}" stroke="#e3a21a" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="{{ gauge.cx }}" cy="{{ gauge.cy }}" r="7" fill="#12324a"/>
+        <text class="val" x="{{ gauge.cx }}" y="{{ gauge.cy + 44 }}" text-anchor="middle">{{ '%.1f'|format(r['k']) }}%</text>
+      </svg>
+    </div>
+    <div class="sum-main">
+      <p class="verdict">Программа <b class="{{ cls }}">{{ r['conclusion'] }}</b> профилю «Искусственный интеллект»</p>
+      {% if r.get('declared_only') %}
+      <p class="borderline">ИИ заявлен в названии или описании программы, но не отражен в ее профессиональных компетенциях:
+        ни одна ПК не относится к области ИИ.</p>
+      {% endif %}
+      {% if r.get('borderline') %}
+      <p class="borderline">Оценка близка к границе уровней – рекомендуется экспертная проверка.</p>
+      {% endif %}
+      <ul class="kpis">
+        {% for key, name in [('k1', ('профильность: доля ПК, относящихся к ИИ' if r.get('basis','ПК') == 'ПК' else 'профильность по всем компетенциям (нет ПК)')), ('k2', 'полнота: покрытие эталона')] %}
+        <li>
+          <span class="kpi-val">{{ '%.1f'|format(r[key]) ~ '%' }}</span>
+          <span class="kpi-name"><b>{{ key|upper }}</b> {{ name }}</span>
+          <div class="meter"><i style="width: {{ r[key] }}%"></i></div>
+        </li>
+        {% endfor %}
+      </ul>
+      <div class="sum-actions">
+        <a class="btn" href="{{ url_for('report', analysis_id=a['id']) }}">Скачать отчет в PDF</a>
+        <a class="quiet" href="{{ url_for('review', analysis_id=a['id']) }}">Исправить распознанные данные</a>
+      </div>
+    </div>
+  </section>
+
+  <details class="fold" open>
+    {% set by_areas = r.get('k2_mode') == 'areas' %}
+    <summary>Покрытие эталона по {{ 'направлениям' if by_areas else 'блокам' }} <span class="count">K2 = {{ '%.1f'|format(r['k2']) }}%</span></summary>
+    {% if r.get('k2_blocks') %}
+    <div class="blocks">
+      {% for b in r['k2_blocks'] %}
+      <div class="blk">
+        <span class="blk-name">{{ b['block'] }}{% if not by_areas %} <small>вес {{ ('%g'|format(b['weight']))|replace('.', ',') }}</small>{% endif %}</span>
+        <div class="meter"><i style="width: {{ b['value'] }}%"></i></div>
+        <span class="blk-val">{% if by_areas %}{{ 'есть' if b['covered'] else 'нет' }}{% if b['covered'] %} <small>({{ b['codes']|join(', ') }})</small>{% endif %}{% else %}{{ b['covered'] }} из {{ b['total'] }}{% endif %}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="note">{% if by_areas %}K2 – доля направлений эталона, по которым в программе есть хотя бы одна компетенция.{% else %}K2 – среднее покрытие блоков эталона с учетом их весов.{% endif %}</p>
+    {% endif %}
+  </details>
+
+  {% if r.get('professions') %}
+  <details class="fold" open>
+    <summary>Ближайшая профессия эталона <span class="count">{{ r['professions'][0]['profession'] }}</span></summary>
+    <div class="blocks">
+      {% for p in r['professions'] %}
+      <div class="blk">
+        <span class="blk-name">{{ p['profession'] }}</span>
+        <div class="meter"><i style="width: {{ p['value'] }}%"></i></div>
+        <span class="blk-val">{{ ('%.0f'|format(p['value'])) }}%</span>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="note">Доля требований профессии, отраженных в программе, с учетом уровня владения. Справочная
+      информация: на заключение не влияет.</p>
+  </details>
+  {% endif %}
+
+  <details class="fold">
+    <summary>Чего не хватает до эталона <span class="count">{{ r['uncovered_reference']|length }}</span></summary>
+    {% if r['uncovered_reference'] %}
+      <ul class="chips">{% for u in r['uncovered_reference'] %}<li>{{ u }}</li>{% endfor %}</ul>
+    {% else %}<p class="note">Все обязательные компетенции эталона отражены в программе.</p>{% endif %}
+  </details>
+
+  <details class="fold">
+    <summary>Компетенции программы <span class="count">{{ n_ai }} из {{ r['competencies']|length }} – ИИ</span></summary>
+    <p class="note">Если система ошиблась, отметку «ИИ» можно поставить или снять вручную – показатели пересчитаются.</p>
+    <div class="comp-list">
+      {% for c in r['competencies'] %}
+      <div class="comp {{ 'is-ai' if c['is_ai'] }}" id="c-{{ c['code'] }}">
+        <div class="comp-code">{{ c['code'] }}</div>
+        <div class="comp-body">
+          <div>{{ c['text'] }}</div>
+          <div class="comp-ref">Близость {{ '%.3f'|format(c['score']) }} ·
+            {% if c['ref_code'] %}Эталон <b>{{ c['ref_code'] }}</b> {{ c['ref_name'] }}
+            {% else %}Нет положительного совпадения{% endif %}</div>
+          {% if c['evidence'] %}<div class="comp-ref">Найдено — {{ c['evidence']|join(', ') }}</div>{% endif %}
+          </div>
+        <div class="comp-flag">
+          <form method="post" action="{{ url_for('toggle', analysis_id=a['id'], code=c['code']) }}">
+            <button class="ai-toggle {{ 'on' if c['is_ai'] }}" aria-pressed="{{ 'true' if c['is_ai'] else 'false' }}"
+                    title="{{ 'Снять отметку ИИ' if c['is_ai'] else 'Отнести к ИИ' }}"><span class="knob"></span>ИИ</button>
+          </form>
+          {% if c['manual'] %}<span class="manual">вручную</span>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </details>
+
+  {% if r['ai_disciplines'] or r['non_ai_profile_disciplines'] %}
+  <details class="fold">
+    <summary>Справочно: дисциплины <span class="count">{{ r['ai_disciplines']|length }} с ИИ из {{ r['ai_disciplines']|length + r['non_ai_profile_disciplines']|length }}</span></summary>
+    <p class="note">По матрице компетенций ОПОП. На показатели не влияет: матрица есть не во всех ОПОП.</p>
+    {% if r['ai_disciplines'] %}<p>Формируют компетенции ИИ:</p>
+    <ul class="chips">{% for d in r['ai_disciplines'] %}<li>{{ d }}</li>{% endfor %}</ul>{% endif %}
+    {% if r['non_ai_profile_disciplines'] %}<p>Профильные без компетенций ИИ:</p>
+    <ul class="chips muted">{% for d in r['non_ai_profile_disciplines'] %}<li>{{ d }}</li>{% endfor %}</ul>{% endif %}
+  </details>
+  {% endif %}
+
+  {% if r.get('sensitivity') %}
+  <details class="fold">
+    <summary>Как изменится оценка при других весах</summary>
+    <table>
+      <tr><th>Веса K1 / K2</th><th class="num">K, %</th><th>Заключение</th></tr>
+      {% for s in r['sensitivity'] %}
+      <tr{% if s['current'] %} class="current"{% endif %}>
+        <td>{{ s['weights']|join(' / ') }}{% if s['current'] %} <span class="note">– текущие</span>{% endif %}</td>
+        <td class="num">{{ '%.1f'|format(s['k']) }}</td>
+        <td>{{ s['conclusion'] }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </details>
+  {% endif %}
+</div>
+{% endblock %}

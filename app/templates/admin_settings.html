@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Параметры анализа – ИСОС-ИИ{% endblock %}
+{% block hero %}
+<h1>Параметры анализа</h1>
+<p class="lead">Действуют для новых анализов и при пересчете после ручных правок.</p>
+{% endblock %}
+{% block content %}
+<form method="post" class="sheet narrow">
+  <label for="method">Метод сопоставления</label>
+  <select id="method" name="method">
+    {% for k, v in methods.items() %}
+    <option value="{{ k }}" {% if s['method'] == k %}selected{% endif %} {% if k != 'dictionary' and not semantic_ok %}disabled{% endif %}>
+      {{ v|capitalize }}{% if k != 'dictionary' and not semantic_ok %} — нужен пакет sentence-transformers{% endif %}</option>
+    {% endfor %}
+  </select>
+  <label for="threshold">Порог близости, от 0 до 1</label>
+  <input type="text" id="threshold" name="threshold" value="{{ s['threshold'] }}" style="width: 120px">
+  <div class="hint">Компетенция считается совпавшей с эталонной, если оценка близости не ниже порога.</div>
+  <label for="hybrid_threshold">Порог смысловой близости для гибридного метода</label>
+  <input type="text" id="hybrid_threshold" name="hybrid_threshold" value="{{ s['hybrid_threshold'] }}" style="width: 120px">
+  <div class="hint">Если словарь не нашел совпадения, гибридный метод засчитывает его при смысловой близости не ниже этого значения.</div>
+  <label>Веса показателей K1 (профильность) и K2 (полнота)</label>
+  <div class="row">
+    <input type="text" name="w1" value="{{ s['weights'][0] }}" aria-label="Вес K1">
+    <input type="text" name="w2" value="{{ s['weights'][1] }}" aria-label="Вес K2">
+  </div>
+  <div class="hint">Сумма весов равна 1.</div>
+  <label>Границы заключения, %</label>
+  <div class="row">
+    <span>частично — от</span><input type="text" name="l1" value="{{ s['levels'][0]|int }}" aria-label="Нижняя граница">
+    <span>соответствует — от</span><input type="text" name="l2" value="{{ s['levels'][1]|int }}" aria-label="Верхняя граница">
+  </div>
+  <div class="actions"><button class="btn">Сохранить параметры</button></div>
+</form>
+{% endblock %}

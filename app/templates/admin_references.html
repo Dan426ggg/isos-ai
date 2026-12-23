@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Эталоны – ИСОС-ИИ{% endblock %}
+{% block hero %}
+<h1>Эталонные модели</h1>
+<p class="lead">Модели компетенций, с которыми сравниваются программы. Модель по умолчанию стоит первой в списке выбора.</p>
+{% endblock %}
+{% block content %}
+<table>
+  <tr><th>Модель</th><th>Источник</th><th class="num">Компетенций</th><th>Добавлена</th><th></th></tr>
+  {% for r in refs %}
+  <tr>
+    <td><a href="{{ url_for('admin_reference_view', ref_id=r['id']) }}">{{ r['title'] }}</a>
+        {% if r['is_default'] %}<div class="note">по умолчанию</div>{% endif %}</td>
+    <td class="note">{{ r['source'] }}</td>
+    <td class="num">{{ r['n_comp'] }}</td>
+    <td class="note" style="white-space: nowrap">{{ r['created_at'] }}</td>
+    <td class="num"><form class="inline" method="post" action="{{ url_for('admin_reference_delete', ref_id=r['id']) }}"
+        onsubmit="return confirm('Удалить модель? Результаты выполненных анализов сохранятся.')">
+        <button class="btn quiet">Удалить</button></form></td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2>Добавить модель</h2>
+<form method="post" enctype="multipart/form-data" class="sheet narrow">
+  <label for="title">Название модели</label>
+  <input type="text" id="title" name="title" required>
+  <label for="source">Кто разработал</label>
+  <input type="text" id="source" name="source" required placeholder="например, Альянс в сфере ИИ">
+  <label for="file">Таблица компетенций</label>
+  <input type="file" id="file" name="file" accept="{{ formats }}" required>
+  <div class="hint">XLSX или CSV в UTF-8. Обязательные столбцы: «код», «наименование». Дополнительно: «блок»,
+    «ключевые_слова» через точку с запятой, «ядро_ии» и «требуется» со значениями да/нет.</div>
+  <div class="actions"><button class="btn">Добавить модель</button></div>
+</form>
+{% endblock %}
